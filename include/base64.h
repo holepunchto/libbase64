@@ -6,29 +6,15 @@
 #include <stdint.h>
 #include <utf.h>
 
-#if defined(_WIN32)
-#if defined(BASE64_BUILDING)
-#define BASE64_EXPORT __declspec(dllexport)
-#elif defined(BASE64_SHARED)
-#define BASE64_EXPORT __declspec(dllimport)
-#else
-#define BASE64_EXPORT
-#endif
-#elif defined(__GNUC__)
-#define BASE64_EXPORT __attribute__((visibility("default")))
-#else
-#define BASE64_EXPORT
-#endif
-
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-static const char base64__alphabet[64] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+static const char base64__alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-static const char base64url__alphabet[64] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+static const char base64url__alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
-static const char base64__inverse_alphabet[256] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 62, -1, 62, -1, 63, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, -1, -1, -1, -1, -1, -1, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, -1, -1, -1, -1, 63, -1, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+static const int8_t base64__inverse_alphabet[256] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 62, -1, 62, -1, 63, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, -1, -1, -1, -1, -1, -1, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, -1, -1, -1, -1, 63, -1, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 
 static inline int
 base64__encode_utf8(const uint8_t *buffer, size_t buffer_len, utf8_t *string, size_t *string_len, bool url_safe) {
@@ -162,8 +148,16 @@ base64__decode_utf8(const utf8_t *string, size_t string_len, uint8_t *buffer, si
   }
 
   size_t pad = 0;
-  if (string_len >= 2 && string[string_len - 1] == '=') pad++;
-  if (string_len >= 2 && string[string_len - 2] == '=') pad++;
+  if (string_len % 4 == 0 && string[string_len - 1] == '=') {
+    pad++;
+    if (string[string_len - 2] == '=') pad++;
+  }
+
+  // Padding can only appear in the last 4 characters, so checking those finds
+  // misplaced padding without scanning the whole string.
+  for (size_t i = string_len > 4 ? string_len - 4 : 0; i < string_len - pad; i++) {
+    if (string[i] == '=') return -1;
+  }
 
   size_t trailing = string_len % 4;
 
@@ -190,7 +184,7 @@ base64__decode_utf8(const utf8_t *string, size_t string_len, uint8_t *buffer, si
     char chunk[4];
 
     for (size_t j = 0; j < 4; j++) {
-      chunk[j] = string[i + j] == '=' ? 0 : base64__inverse_alphabet[string[i + j]];
+      chunk[j] = string[i + j] == '=' && i + j >= string_len - pad ? 0 : base64__inverse_alphabet[string[i + j]];
 
       if (chunk[j] == (char) -1) return -1;
     }
@@ -234,8 +228,16 @@ base64__decode_utf16le(const utf16_t *string, size_t string_len, uint8_t *buffer
   }
 
   size_t pad = 0;
-  if (string_len >= 2 && string[string_len - 1] == '=') pad++;
-  if (string_len >= 2 && string[string_len - 2] == '=') pad++;
+  if (string_len % 4 == 0 && string[string_len - 1] == '=') {
+    pad++;
+    if (string[string_len - 2] == '=') pad++;
+  }
+
+  // Padding can only appear in the last 4 characters, so checking those finds
+  // misplaced padding without scanning the whole string.
+  for (size_t i = string_len > 4 ? string_len - 4 : 0; i < string_len - pad; i++) {
+    if (string[i] == '=') return -1;
+  }
 
   size_t trailing = string_len % 4;
 
@@ -264,7 +266,7 @@ base64__decode_utf16le(const utf16_t *string, size_t string_len, uint8_t *buffer
     for (size_t j = 0; j < 4; j++) {
       utf16_t c = string[i + j];
       if (c >= 256) return -1;
-      chunk[j] = c == '=' ? 0 : base64__inverse_alphabet[c];
+      chunk[j] = c == '=' && i + j >= string_len - pad ? 0 : base64__inverse_alphabet[c];
 
       if (chunk[j] == (char) -1) return -1;
     }
@@ -300,32 +302,32 @@ base64__decode_utf16le(const utf16_t *string, size_t string_len, uint8_t *buffer
   return 0;
 }
 
-BASE64_EXPORT inline int
+static inline int
 base64_encode_utf8(const uint8_t *buffer, size_t buffer_len, utf8_t *string, size_t *string_len) {
   return base64__encode_utf8(buffer, buffer_len, string, string_len, false /* url_safe */);
 }
 
-BASE64_EXPORT inline int
+static inline int
 base64url_encode_utf8(const uint8_t *buffer, size_t buffer_len, utf8_t *string, size_t *string_len) {
   return base64__encode_utf8(buffer, buffer_len, string, string_len, true /* url_safe */);
 }
 
-BASE64_EXPORT inline int
+static inline int
 base64_decode_utf8(const utf8_t *string, size_t string_len, uint8_t *buffer, size_t *buffer_len) {
   return base64__decode_utf8(string, string_len, buffer, buffer_len);
 }
 
-BASE64_EXPORT inline int
+static inline int
 base64_encode_utf16le(const uint8_t *buffer, size_t buffer_len, utf16_t *string, size_t *string_len) {
   return base64__encode_utf16le(buffer, buffer_len, string, string_len, false /* url_safe */);
 }
 
-BASE64_EXPORT inline int
+static inline int
 base64url_encode_utf16le(const uint8_t *buffer, size_t buffer_len, utf16_t *string, size_t *string_len) {
   return base64__encode_utf16le(buffer, buffer_len, string, string_len, true /* url_safe */);
 }
 
-BASE64_EXPORT inline int
+static inline int
 base64_decode_utf16le(const utf16_t *string, size_t string_len, uint8_t *buffer, size_t *buffer_len) {
   return base64__decode_utf16le(string, string_len, buffer, buffer_len);
 }

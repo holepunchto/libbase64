@@ -14,9 +14,9 @@ add_library_targets(
   HEADERS
     include/base64.h
   FEATURES
-    c_std_99
+    c_std_11
   SOURCES
-    src/base64.c
+    NONE
   LINK
     utf::headers
 )

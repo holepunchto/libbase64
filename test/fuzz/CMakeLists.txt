@@ -5,5 +5,5 @@ add_fuzz_executables(
   decode/utf16le.c
   PREFIX fuzz_
   LINK
-    base64::static
+    base64::headers
 )
