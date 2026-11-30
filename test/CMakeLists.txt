@@ -21,10 +21,10 @@ if(CMAKE_CXX_COMPILER)
       base64::headers
   )
 
-  target_link_options(
+  set_target_properties(
     cxx
-    PRIVATE
-      $<$<CXX_COMPILER_FRONTEND_VARIANT:GNU>:-nostdlib++>
+    PROPERTIES
+    LINKER_LANGUAGE C
   )
 endif()
 
