@@ -20,6 +20,12 @@ if(CMAKE_CXX_COMPILER)
     LINK
       base64::headers
   )
+
+  set_target_properties(
+    cxx
+    PROPERTIES
+    LINKER_LANGUAGE C
+  )
 endif()
 
 add_subdirectory(fuzz)
